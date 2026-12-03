@@ -1,0 +1,209 @@
+# CSC 225 — Graph Search: BFS and DFS
+
+**Name:** YOUR NAME HERE
+
+This assignment introduces graph representation and two ways to search a graph: depth-first search (DFS) and breadth-first search (BFS).
+
+## How to complete and submit
+
+1. Open the instructor's GitHub repository and click **Fork** to create a copy in your own GitHub account.
+2. **Clone your fork** to your computer (or use GitHub Codespaces if your instructor permits it).
+3. Open the project in VS Code. Complete the `TODO` sections in `graph.py`. Leave the provided test cases unchanged.
+4. Answer the questions **in this README.md file**, replacing each `YOUR ANSWER HERE` with your response. Use your own words.
+5. Run `python main.py` and `python test_graphs.py`. Fix any issues and rerun the tests.
+6. Commit and push your changes to **your fork** on GitHub. Verify that both your Python code and README answers appear online.
+7. Submit **the URL of your forked GitHub repository** to the assignment on **Blackboard**. Do not submit only a link to the original instructor repository.
+
+> The repository you submit must contain your completed `graph.py` and answered `README.md`. No PDF or separate written worksheet is required. You do not need to open a pull request.
+
+## What you will build
+
+We will work with an **undirected, unweighted graph** stored as an **adjacency list**. Each vertex is a dictionary key, and its neighbors are stored in a list. The graph may contain cycles or disconnected components.
+
+Example:
+
+```python
+{
+    'A': ['B', 'C'],
+    'B': ['A', 'D'],
+    'C': ['A'],
+    'D': ['B']
+}
+```
+
+For consistent traversal results, **visit neighbors in the order they appear in each list**. Do not sort them.
+
+### Part 1 — Build the graph
+
+Open `graph.py`. Implement:
+
+- `add_vertex(v)`: Create an empty neighbor list for a new vertex; do nothing if it already exists.
+- `add_edge(u, v)`: Add both endpoints if needed, then add the undirected connection (`u` to `v` and `v` to `u`). Avoid duplicate neighbors. You may assume `u != v`.
+
+**Guidance:** First check `if v not in self.adj`. Then store a list with `self.adj[v] = []`. For an undirected edge, each endpoint belongs in the other's list.
+
+**Question 1.** Why does adding an undirected edge require updating two adjacency lists?
+
+YOUR ANSWER HERE
+
+Adding an undirected edge requires updating to adjacency lists because an undirected edge connects two vertices in each direction, and each vertex must list each other as a neighbor in order to be traversed from either point on the graph.
+
+
+
+
+**Question 2.** What is one advantage of an adjacency list over an adjacency matrix for a graph with relatively few edges?
+
+YOUR ANSWER HERE
+
+An adjacency list uses less memory for a graph with relatively few edges because it only stores the connections that actually exist instead of storing every possible connection between vertices.
+
+
+
+### Part 2 — Depth-first search (DFS)
+
+Implement `dfs(start)` in `graph.py` using **recursion**. Return a list of vertices in the order they are first visited. You may assume `start` is already in the graph.
+
+Suggested approach:
+
+1. Create an empty `visited` set and an empty `order` list.
+2. Define a helper function inside `dfs` that accepts a vertex.
+3. Mark the vertex visited and append it to `order`.
+4. For each neighbor of that vertex, call the helper if that neighbor has not been visited.
+5. Call your helper on `start` and return `order`.
+
+**Question 3.** What prevents DFS from visiting vertices forever when a graph contains a cycle?
+
+YOUR ANSWER HERE
+
+Marking a vertex visited when it is enqueued stops it from being added to the queue more than once. This matters when multiple vertices share a neighbor.
+
+
+**Question 4.** Starting at `A` in Graph 1 below, write the DFS visit order. Explain where DFS first needs to backtrack.
+
+YOUR ANSWER HERE
+
+The DFS order is `A, B, D, E, F, C`. DFS first backtracks after visiting `D`, because `D` has no unvisited neighbors; it returns to `B` and continues with `E`.
+
+
+### Part 3 — Breadth-first search (BFS)
+
+Implement `bfs(start)` in `graph.py` using a **queue** (`collections.deque` is already imported). Return a list of vertices in the order they are removed from the queue. You may assume `start` exists.
+
+Suggested approach:
+
+1. Create `visited`, `order`, and an empty `deque`.
+2. Add `start` to the queue and immediately mark it visited.
+3. While the queue contains vertices, remove its first vertex with `popleft()` and append it to `order`.
+4. Add unvisited neighbors to the back of the queue and mark them visited **when they are added**.
+5. Return `order`.
+
+**Question 5.** Why should BFS mark a neighbor visited when it is **enqueued**, rather than waiting until it is removed from the queue?
+
+YOUR ANSWER HERE
+
+The graph is not connected so there is no path from `A` to the separate component containing `X` and `Y`, or to the isolated vertex `Z`.
+
+
+**Question 6.** Starting at `A` in Graph 1, write the BFS visit order and list the queue contents immediately after processing `A` and immediately after processing `B`.
+
+YOUR ANSWER HERE
+
+The BFS order is `A, B, C, D, E, F`. Right after processing `A`, the queue is `[B, C]`. Then after processing `B`, the queue is `[C, D, E]`.
+
+
+### Part 4 — Test your code
+
+Run these commands in the project folder:
+
+```bash
+python main.py
+python test_graphs.py
+```
+
+On some computers, use `python3` instead of `python`.
+
+`main.py` builds these graphs, and `test_graphs.py` checks the results. The expected orders assume neighbors are stored in the order the edges were added.
+
+**Graph 1** (branching graph with a cycle):
+
+```text
+A--B   A--C   B--D   B--E   C--F   E--F
+```
+
+**Graph 2** (diamond):
+
+```text
+0--1   0--2   1--3   2--3
+```
+
+**Graph 3** (disconnected; `Z` is isolated):
+
+```text
+A--B   B--C   X--Y   Z
+```
+
+| Test | Start | Expected DFS | Expected BFS |
+|---|---|---|---|
+| Graph 1 | `A` | `A, B, D, E, F, C` | `A, B, C, D, E, F` |
+| Graph 2 | `0` | `0, 1, 3, 2` | `0, 1, 2, 3` |
+| Graph 3 | `A` | `A, B, C` | `A, B, C` |
+| Graph 3 | `Z` | `Z` | `Z` |
+
+Tests also check neighbor lists and duplicate-edge handling. **Do not modify `test_graphs.py` to make the tests pass.**
+
+**Question 7.** Why do searches starting at `A` in Graph 3 not visit `X`, `Y`, or `Z`?
+
+YOUR ANSWER HERE
+
+DFS follows one branch as far as it can before backtracking (`A, B, D, E, F, C`), while BFS visits all vertices one edge away before moving farther away (`A, B, C, D, E, F`).
+
+
+**Question 8.** Suppose every edge has the same cost. Which search is useful for finding a path with the fewest edges from a starting vertex: DFS or BFS? Why?
+
+YOUR ANSWER HERE
+
+BFS is useful because it explores vertices in increasing order of their distance in edges from the start position, and With equal edge costs, the first path it finds to a vertex uses the least number of edges.
+
+
+**Question 9.** After your program works, describe one difference between the orders produced by DFS and BFS on Graph 1.
+
+YOUR ANSWER HERE
+
+### Part 5 — Optional visualization (not graded)
+
+Run:
+
+```bash
+python visualize.py
+```
+
+This writes `example_graph.dot` using only standard Python. If you have the separate **Graphviz** application installed, you can render it with:
+
+```bash
+dot -Tpng example_graph.dot -o example_graph.png
+```
+
+Graphviz is **not required** for grading. Do not spend time installing it until BFS and DFS work.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `graph.py` | **Edit this:** implement the graph and searches |
+| `README.md` | **Edit this:** answer Questions 1–9 |
+| `main.py` | Provided examples; run to see results |
+| `test_graphs.py` | Provided checks; do not modify |
+| `visualize.py` | Optional DOT export |
+| `.gitignore` | Excludes generated files |
+
+## Final submission checklist
+
+- [ ] All `TODO` methods in `graph.py` are complete.
+- [ ] `python test_graphs.py` reports `All tests passed!`.
+- [ ] Questions 1–9 are answered in this `README.md`.
+- [ ] My changes are committed and pushed to **my fork**.
+- [ ] I submitted the URL of **my fork** in Blackboard.
+
+---
+
+*Source acknowledgment: Graph search topics adapted from the instructor-provided Chapter 22 lecture slides, © 2022 Pearson Education, Inc. The programming prompts, examples, and code structure are prepared for this assignment.*
